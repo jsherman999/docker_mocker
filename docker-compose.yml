@@ -1,0 +1,25 @@
+version: '3'
+services:
+  host1:
+    image: mock-linux-host
+    container_name: mock-host1
+    ports:
+      - "2221:22"
+    volumes:
+      - ./ssh-keys/authorized_keys:/home/testuser/.ssh/authorized_keys:ro
+  
+  host2:
+    image: mock-linux-host
+    container_name: mock-host2
+    ports:
+      - "2222:22"
+    volumes:
+      - ./ssh-keys/authorized_keys:/home/testuser/.ssh/authorized_keys:ro
+  
+  host3:
+    image: mock-linux-host
+    container_name: mock-host3
+    ports:
+      - "2223:22"
+    volumes:
+      - ./ssh-keys/authorized_keys:/home/testuser/.ssh/authorized_keys:ro

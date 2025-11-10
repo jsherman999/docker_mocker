@@ -1,0 +1,12 @@
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y openssh-server sudo
+RUN mkdir /var/run/sshd
+RUN useradd -m -s /bin/bash testuser
+RUN mkdir -p /home/testuser/.ssh
+RUN echo 'testuser ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+
+COPY mock-qas_1.0.0_all.deb /tmp/
+RUN dpkg -i /tmp/mock-qas_1.0.0_all.deb && rm /tmp/mock-qas_1.0.0_all.deb
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D"]

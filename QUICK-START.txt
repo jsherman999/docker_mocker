@@ -1,0 +1,144 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    MOCK QAS/VAS - QUICK START GUIDE                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📦 INSTALLATION (Pick one method)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Method 1: Add to Dockerfile (RECOMMENDED)
+──────────────────────────────────────────
+1. Copy mock-qas_1.0.0_all.deb to your Docker build directory
+2. Add to Dockerfile.ssh-host BEFORE the CMD line:
+   
+   COPY mock-qas_1.0.0_all.deb /tmp/
+   RUN dpkg -i /tmp/mock-qas_1.0.0_all.deb && rm /tmp/mock-qas_1.0.0_all.deb
+
+3. Rebuild: docker build -f Dockerfile.ssh-host -t mock-linux-host .
+4. Restart: docker-compose down && docker-compose up -d
+
+Method 2: Install after container is running
+─────────────────────────────────────────────
+docker cp mock-qas_1.0.0_all.deb mock-host1:/tmp/
+ssh -i ssh-keys/jump_key -p 2221 testuser@localhost
+sudo dpkg -i /tmp/mock-qas_1.0.0_all.deb
+
+
+🧪 QUICK TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+From your host machine:
+ssh -i ssh-keys/jump_key -p 2221 testuser@localhost "/opt/quest/bin/vastool info domain"
+
+Expected output: example.com
+
+
+📋 YOUR TOOL'S COMMANDS (copy-paste ready)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Command                                             | Returns
+────────────────────────────────────────────────────┼─────────────────────────
+/opt/quest/bin/vastool info domain                  | Domain name
+/opt/quest/bin/vastool info acl                     | Access control list
+/opt/quest/bin/vastool -u host/ search "(sAM...)"   | Group info (LDIF)
+/opt/quest/bin/vastool -u host/ attrs user attr     | User attributes
+/opt/quest/bin/vastool status                       | System status
+/opt/quest/bin/vastool list users                   | All users
+/opt/quest/bin/vastool list groups                  | All groups
+
+
+🔍 EXAMPLE COMMANDS FOR YOUR SPECIFIC USE CASES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Check domain:
+   /opt/quest/bin/vastool info domain
+   
+2. Check ACLs:
+   /opt/quest/bin/vastool info acl
+   
+3. Search for a group:
+   /opt/quest/bin/vastool -u host/ search "(sAMAccountName=Linux-Admins)"
+   
+4. Get user's employee ID:
+   /opt/quest/bin/vastool -u host/ attrs jsmith employeeID
+   
+5. Get multiple user attributes:
+   /opt/quest/bin/vastool -u host/ attrs alice mail employeeID department
+
+
+📚 DOCUMENTATION FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUMMARY.md              → Overview and how it works
+README-mock-qas.md      → Complete documentation
+DOCKER-INTEGRATION.md   → Step-by-step Docker setup
+EXAMPLE-OUTPUTS.md      → Exact command outputs + parsing tips
+test-mock-vastool.sh    → Automated test suite
+
+
+🛠️ TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: "command not found"
+────────────────────────────
+Check if installed:
+  ssh -i ssh-keys/jump_key -p 2221 testuser@localhost "ls -la /opt/quest/bin/vastool"
+
+Reinstall if needed:
+  docker cp mock-qas_1.0.0_all.deb mock-host1:/tmp/
+  ssh -i ssh-keys/jump_key -p 2221 testuser@localhost "sudo dpkg -i /tmp/mock-qas_1.0.0_all.deb"
+
+Problem: Package not persisting after container restart
+─────────────────────────────────────────────────────────
+Add the COPY and RUN commands to your Dockerfile (see Method 1 above)
+
+Problem: Permission denied
+──────────────────────────
+  ssh -i ssh-keys/jump_key -p 2221 testuser@localhost "sudo chmod +x /opt/quest/bin/vastool"
+
+
+✅ VERIFY INSTALLATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Run the test suite:
+  docker cp test-mock-vastool.sh mock-host1:/tmp/
+  ssh -i ssh-keys/jump_key -p 2221 testuser@localhost "chmod +x /tmp/test-mock-vastool.sh && /tmp/test-mock-vastool.sh"
+
+Expected: "All tests passed!"
+
+
+🎯 WHAT'S MOCKED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Domain: example.com
+✓ Groups: Domain Admins, Linux-Admins, IT-Support, unix_users, etc.
+✓ Users: alice, bob, charlie, dave, emma, frank, etc.
+✓ Attributes: employeeID (random), mail, department, title, etc.
+✓ Output format: Exact match to real vastool
+
+
+⚠️  WHAT'S NOT MOCKED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✗ No actual LDAP/AD queries
+✗ No Kerberos authentication (flags accepted but ignored)
+✗ Static data (employeeID is random each time)
+✗ Subset of vastool commands (main ones only)
+
+This is intentional - keeps it simple and fast for testing!
+
+
+📞 NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Read SUMMARY.md for overview
+2. Read DOCKER-INTEGRATION.md for step-by-step Docker setup
+3. Read EXAMPLE-OUTPUTS.md to see exact outputs
+4. Run test-mock-vastool.sh to diagnose issues
+
+
+🚀 YOU'RE READY!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Your Docker containers now act like real QAS-joined Linux servers.
+Your jump server tool can test against them without any code changes!
+
